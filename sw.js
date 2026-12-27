@@ -1,6 +1,6 @@
 "use strict";
 /* Photo Clean — service worker cache-first, chemins relatifs (GitHub Pages). */
-const CACHE = "photo-clean-v1";
+const CACHE = "photo-clean-v2";
 const ASSETS = ["./", "index.html", "manifest.webmanifest", "icon.svg"];
 
 self.addEventListener("install", event => {

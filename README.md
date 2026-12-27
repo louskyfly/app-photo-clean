@@ -1,26 +1,35 @@
 # Photo Clean
 
 App photo web épurée, pensée téléphone d'abord. Aucun compte, aucune pub,
-aucun envoi de données : les photos restent sur l'appareil, dans la galerie
-de session, jusqu'à ce que tu les télécharges.
+aucun envoi de données : les photos restent sur l'appareil.
 
 ## Fonctions
 
-- Caméra plein écran (arrière par défaut), bascule avant/arrière,
-  import de photo en secours si la caméra est refusée ou absente.
-- Niveau d'horizon via le capteur d'orientation (vert quand c'est droit),
-  avec demande d'autorisation iOS au toucher.
-- Grille des tiers, torche si la caméra la supporte, retardateur 3 s.
-- Luminosité au glissement vertical, contraste au glissement horizontal,
-  directement sur le viseur.
-- 8 rendus sobres appliqués en direct et dans la photo finale :
-  Naturel, Golden hour, Noir et blanc, Cinéma, Doux, Vif, Argentique, Nuit.
-- Modes : Photo, Longue pose (empilement de frames ~3 s pour les traînées
-  de lumière), Double exposition (fantôme de la première photo dans le
-  viseur, puis fusion), Document (noir et blanc contrasté).
-- Formats 4:3, 1:1, 16:9, 9:16.
-- Galerie de session avec avant/après en glissant, téléchargement
-  JPEG ou PNG, suppression.
+- Viseur caméra plein écran bord à bord (arrière par défaut), bascule
+  avant/arrière, import de photo en secours si la caméra est refusée.
+  Interface minimale superposée : bouton effets en haut à gauche,
+  bouton filtres en haut à droite, réglages en bas à droite,
+  déclencheur en bas au centre.
+- Effets (menu haut gauche) : Photo, Longue pose (empilement de frames
+  ~3 s pour les traînées de lumière), Double exposition (fantôme de la
+  première photo dans le viseur, puis fusion), Document (noir et blanc
+  contrasté), plus grille des tiers, niveau d'horizon (vert quand c'est
+  droit, autorisation iOS au toucher), torche si supportée, retardateur
+  3 s et formats Plein, 4:3, 1:1, 16:9, 9:16 (guide de recadrage
+  par-dessus le viseur plein écran).
+- Filtres (menu haut droit) : 8 rendus sobres appliqués en direct et
+  dans la photo finale : Naturel, Golden hour, Noir et blanc, Cinéma,
+  Doux, Vif, Argentique, Nuit.
+- Exposition et contraste : curseurs compacts en bas à droite, ou
+  glissement vertical / horizontal directement sur le viseur.
+- Enregistrement automatique après chaque capture, sans bouton
+  télécharger : feuille de partage système (« Enregistrer l'image »)
+  quand le navigateur accepte les fichiers, sinon téléchargement
+  automatique du JPEG dans Téléchargements, que la galerie Android
+  indexe. Le web ne permet pas d'écrire en silence directement dans la
+  galerie du téléphone, c'est la limite du navigateur, pas de l'app.
+- Galerie de session sur demande (miniature en bas à gauche) avec
+  avant/après en glissant, ré-enregistrement et suppression.
 - PWA installable (manifest + service worker cache-first), utilisable
   hors ligne une fois chargée. Respecte `prefers-reduced-motion`.
 
@@ -51,5 +60,8 @@ ainsi que `localhost` pour tester en local.
 - La torche dépend de la caméra et du navigateur (souvent Android/Chrome,
   rarement iOS Safari) ; le bouton se désactive si elle n'est pas supportée.
 - Le niveau d'horizon demande l'autorisation du capteur sur iOS.
-- La galerie est une galerie de session : fermer l'onglet efface les
-  photos non téléchargées.
+- La galerie de session s'efface à la fermeture de l'onglet, mais chaque
+  photo est enregistrée automatiquement dès la capture (partage système
+  ou Téléchargements), donc rien n'est perdu.
+- Sur iPhone, l'enregistrement passe par la feuille de partage :
+  choisir « Enregistrer l'image » pour mettre la photo dans Photos.
