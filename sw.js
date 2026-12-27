@@ -1,6 +1,8 @@
 "use strict";
-/* Photo Clean — service worker cache-first, chemins relatifs (GitHub Pages). */
-const CACHE = "photo-clean-v2";
+/* Photo Clean — service worker v3.
+   Page et index.html : réseau d'abord, pour ne jamais rester collé
+   sur une ancienne interface. Le reste : cache d'abord. */
+const CACHE = "photo-clean-v3";
 const ASSETS = ["./", "index.html", "manifest.webmanifest", "icon.svg"];
 
 self.addEventListener("install", event => {
@@ -21,16 +23,33 @@ self.addEventListener("activate", event => {
 
 self.addEventListener("fetch", event => {
   if (event.request.method !== "GET") return;
+  const url = new URL(event.request.url);
+  const isPage = event.request.mode === "navigate" ||
+    url.pathname.endsWith("/") || url.pathname.endsWith("/index.html");
+  if (isPage) {
+    /* Réseau d'abord : la nouvelle version arrive tout de suite,
+       le cache ne sert que hors ligne. */
+    event.respondWith(
+      fetch(event.request).then(response => {
+        if (response && response.ok && url.origin === self.location.origin) {
+          const copy = response.clone();
+          caches.open(CACHE).then(cache => cache.put("index.html", copy));
+        }
+        return response;
+      }).catch(() => caches.match("index.html", { ignoreSearch: true }))
+    );
+    return;
+  }
   event.respondWith(
     caches.match(event.request, { ignoreSearch: true }).then(cached => {
       if (cached) return cached;
       return fetch(event.request).then(response => {
-        if (response && response.ok && new URL(event.request.url).origin === self.location.origin) {
+        if (response && response.ok && url.origin === self.location.origin) {
           const copy = response.clone();
           caches.open(CACHE).then(cache => cache.put(event.request, copy));
         }
         return response;
-      }).catch(() => caches.match("index.html"));
+      }).catch(() => caches.match("index.html", { ignoreSearch: true }));
     })
   );
 });
