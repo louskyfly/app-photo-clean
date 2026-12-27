@@ -1,0 +1,54 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Synchroniser les assets web dans l'APK
+        run: |
+          mkdir -p android/app/src/main/assets
+          cp index.html manifest.webmanifest icon.svg sw.js android/app/src/main/assets/
+
+      - name: Installer JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Installer le SDK Android
+        uses: android-actions/setup-android@v3
+
+      - name: Installer les paquets SDK
+        run: sdkmanager "platforms;android-34" "build-tools;34.0.0"
+
+      - name: Installer Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
+
+      - name: Compiler l'APK debug
+        working-directory: android
+        run: gradle assembleDebug --stacktrace
+
+      - name: Préparer l'APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk photo-clean.apk
+
+      - name: Publier l'APK en release apk-latest
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete apk-latest --yes --cleanup-tag || true
+          gh release create apk-latest photo-clean.apk \
+            --title "Photo Clean APK (dernier build)" \
+            --notes "APK Android de Photo Clean, reconstruit automatiquement à chaque push sur main. Télécharge photo-clean.apk, autorise l'installation depuis ton navigateur, puis installe. Les photos vont directement dans la galerie, dossier Pictures/PhotoClean."
